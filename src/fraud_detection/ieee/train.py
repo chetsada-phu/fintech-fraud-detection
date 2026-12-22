@@ -85,7 +85,10 @@ def run_fit(prepared, settings, feature_set, model, params, fold, drop=()) -> di
     directory.mkdir(exist_ok=True)
     result_path = directory / f"{key}.json"
     if result_path.exists():
-        return json.loads(result_path.read_text())
+        cached = json.loads(result_path.read_text())
+        # Final fits are reused only with their scores, which reports need.
+        if fold != "final" or Path(cached["scores"]).exists():
+            return cached
     task["scores"] = str(directory / f"{key}.npy")
     started = time.monotonic()
     process = subprocess.run(

@@ -16,7 +16,7 @@ setting up models, not an estimate of final performance.
 | serving | xgboost | 0.3071 | 0.3232 | 0.2367 | 0.2890 |
 | serving | lightgbm (chosen) | 0.3343 | 0.3317 | 0.2322 | 0.2994 |
 
-Full minus serving, chosen models, mean PR-AUC: 0.2815.
+Full minus serving, chosen models and kept columns, mean PR-AUC: 0.2848.
 Each score is the best of its trials, so it is slightly optimistic.
 
 Best settings:
@@ -42,7 +42,13 @@ that keep more of them.
 | serving | lightgbm | neither | 0.3159 | 0.3269 | 0.1981 | 0.2803 |
 
 - full models drop: `hist_count`, `hist_mean_amount`, `hist_amount_ratio`, `hist_seconds_since`.
-- serving models drop: nothing.
+- serving models drop: `hist_count`, `hist_mean_amount`, `hist_amount_ratio`, `hist_seconds_since`.
+
+Change to the pre-agreed rule, decided after seeing CV scores. The rule
+keeps serving history if `D1` and history (0.2994) beats neither
+(0.2803) by 0.01, which it does. History was dropped anyway and
+only `D1` kept, because `D1` only scores 0.2971 against 0.2994
+with history, and history needs per-customer state on the server.
 
 ## Validation
 
@@ -52,12 +58,12 @@ numbers did not choose any model.
 | Features | Model | PR-AUC | ROC-AUC |
 | --- | --- | ---: | ---: |
 | both | rules | 0.0410 | 0.4861 |
-| full | logistic | 0.4571 | 0.8650 |
-| full | xgboost | 0.5934 | 0.9222 |
+| full | logistic | 0.4568 | 0.8649 |
+| full | xgboost | 0.5968 | 0.9222 |
 | full | lightgbm | 0.6062 | 0.9258 |
-| serving | logistic | 0.1626 | 0.7972 |
-| serving | xgboost | 0.2533 | 0.8547 |
-| serving | lightgbm | 0.2668 | 0.8615 |
+| serving | logistic | 0.1717 | 0.7767 |
+| serving | xgboost | 0.2437 | 0.8411 |
+| serving | lightgbm | 0.2534 | 0.8527 |
 
 ## Calibration and thresholds: full lightgbm
 
@@ -92,38 +98,56 @@ Review at 0.0703, decline at 0.2176:
 44,689 approved, 2,434 reviewed (5.00%), 1,558 declined.
 Simulated cost per 1,000 transactions: $2,847, against $5,840 for approving everything.
 
+What sets each threshold:
+
+- Review: the capacity limit. With no limit the cheapest pair reviews
+  21.20% and declines 1,266, so the
+  review threshold is where the 5% band below the decline
+  threshold runs out.
+- Decline: cost. It is the cheapest cut with that review band, searched
+  over 500 score quantiles, so counts move in steps of about 97 rows.
+
 ## Calibration and thresholds: serving lightgbm
 
-35 model columns. Platt scaling on the earlier half of
+31 model columns. Platt scaling on the earlier half of
 validation (48,680 rows), thresholds on the later
 half (48,681 rows, fraud rate 3.46%).
 Threshold results are measured on the rows that chose them.
 
-Brier score on the later half: 0.02935 before and
-0.02930 after. Mean calibrated score 3.58%.
+Brier score on the later half: 0.02973 before and
+0.02969 after. Mean calibrated score 3.61%.
 
 | Score tenth | Mean predicted | Observed fraud rate |
 | ---: | ---: | ---: |
-| 1 | 0.43% | 0.12% |
-| 2 | 0.65% | 0.25% |
-| 3 | 0.83% | 0.37% |
-| 4 | 1.04% | 0.55% |
-| 5 | 1.29% | 1.38% |
-| 6 | 1.63% | 1.31% |
-| 7 | 2.14% | 2.26% |
-| 8 | 3.00% | 3.86% |
-| 9 | 5.01% | 6.27% |
-| 10 | 19.76% | 18.22% |
+| 1 | 0.44% | 0.06% |
+| 2 | 0.66% | 0.31% |
+| 3 | 0.86% | 0.35% |
+| 4 | 1.09% | 0.99% |
+| 5 | 1.36% | 1.34% |
+| 6 | 1.71% | 1.40% |
+| 7 | 2.23% | 2.81% |
+| 8 | 3.13% | 3.59% |
+| 9 | 5.00% | 5.96% |
+| 10 | 19.65% | 17.79% |
 
 | Top share reviewed | Precision | Recall |
 | ---: | ---: | ---: |
-| 1% | 44.65% | 12.89% |
-| 2% | 40.18% | 23.22% |
-| 5% | 26.46% | 38.24% |
+| 1% | 39.92% | 11.52% |
+| 2% | 36.38% | 21.02% |
+| 5% | 26.25% | 37.95% |
 
-Review at 0.0894, decline at 0.2087:
-44,689 approved, 2,434 reviewed (5.00%), 1,558 declined.
-Simulated cost per 1,000 transactions: $4,297, against $5,840 for approving everything.
+Review at 0.0968, decline at 0.2565:
+45,078 approved, 2,434 reviewed (5.00%), 1,169 declined.
+Simulated cost per 1,000 transactions: $4,351, against $5,840 for approving everything.
+
+What sets each threshold:
+
+- Review: the capacity limit. With no limit the cheapest pair reviews
+  39.80% and declines 195, so the
+  review threshold is where the 5% band below the decline
+  threshold runs out.
+- Decline: cost. It is the cheapest cut with that review band, searched
+  over 500 score quantiles, so counts move in steps of about 97 rows.
 
 ## Assumptions and limitations
 

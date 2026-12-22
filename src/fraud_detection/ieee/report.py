@@ -68,7 +68,10 @@ def ablate(prepared, settings, champions, best) -> tuple[list[dict], dict]:
         if feature_set == "full":
             keep = means["with history"] - means["without history"] >= gain
             drops[feature_set] = [] if keep else list(HISTORY)
-        elif means["D1 and history"] - means["neither"] >= gain:
+        elif (
+            settings.get("serving_history", True)
+            and means["D1 and history"] - means["neither"] >= gain
+        ):
             drops[feature_set] = []
         elif means["D1 only"] - means["neither"] >= gain:
             drops[feature_set] = list(HISTORY)
@@ -88,6 +91,9 @@ def decide_on_validation(scores, y, amounts, times, costs) -> dict:
     bins = []
     for part in np.array_split(np.argsort(calibrated, kind="stable"), 10):
         bins.append([float(calibrated[part].mean()), float(y_late[part].mean())])
+    uncapped = select_thresholds(
+        calibrated, y_late, amount_late, costs | {"max_manual_review_rate": 1.0}
+    )
     approve_all = amount_late[y_late == 1].sum() * costs["fraud_loss_multiplier"]
     return {
         "platt": [slope, intercept],
@@ -104,6 +110,7 @@ def decide_on_validation(scores, y, amounts, times, costs) -> dict:
         "outcome": operating_cost(
             calibrated, y_late, amount_late, review_at, decline_at, costs
         ),
+        "uncapped": operating_cost(calibrated, y_late, amount_late, *uncapped, costs),
         "approve_all_cost_per_1000": float(approve_all * 1000 / len(y_late)),
     }
 
@@ -172,7 +179,7 @@ def write_report(
     selected_path.write_text(json.dumps(selected, indent=2) + "\n", encoding="utf-8")
     report_path.write_text(
         render(best, champions, rule_folds, ablations, drops, validation, decisions,
-               costs, float(y.mean())),
+               costs, float(y.mean()), settings),
         encoding="utf-8",
     )  # fmt: skip
 
@@ -182,7 +189,16 @@ def _folds(values) -> str:
 
 
 def render(
-    best, champions, rule_folds, ablations, drops, validation, decisions, costs, base
+    best,
+    champions,
+    rule_folds,
+    ablations,
+    drops,
+    validation,
+    decisions,
+    costs,
+    base,
+    settings,
 ) -> str:
     lines = [
         "# IEEE-CIS model report",
@@ -202,13 +218,17 @@ def render(
         lines.append(
             f"| {fs} | {model}{mark} | {_folds(trial['folds'])} | {trial['mean']:.4f} |"
         )
-    gap = (
-        best["full", champions["full"]]["mean"]
-        - (best["serving", champions["serving"]]["mean"])
-    )
+    means = {(r["feature_set"], r["arm"]): r["mean"] for r in ablations}
+    kept = {
+        "full": "without history" if drops["full"] else "with history",
+        "serving": {0: "D1 and history", len(HISTORY): "D1 only"}.get(
+            len(drops["serving"]), "neither"
+        ),
+    }
+    gap = means["full", kept["full"]] - means["serving", kept["serving"]]
     lines += [
         "",
-        f"Full minus serving, chosen models, mean PR-AUC: {gap:.4f}.",
+        f"Full minus serving, chosen models and kept columns, mean PR-AUC: {gap:.4f}.",
         "Each score is the best of its trials, so it is slightly optimistic.",
         "",
         "Best settings:",
@@ -235,6 +255,19 @@ def render(
         f"- {fs} models drop: {', '.join(f'`{c}`' for c in drops[fs]) or 'nothing'}."
         for fs in FEATURE_SETS
     ]
+    both, d1, neither = (
+        means["serving", arm] for arm in ("D1 and history", "D1 only", "neither")
+    )
+    gain = settings["minimum_pr_auc_gain"]
+    if not settings.get("serving_history", True) and both - neither >= gain:
+        lines += [
+            "",
+            "Change to the pre-agreed rule, decided after seeing CV scores. The rule",
+            f"keeps serving history if `D1` and history ({both:.4f}) beats neither",
+            f"({neither:.4f}) by {gain}, which it does. History was dropped anyway and",
+            f"only `D1` kept, because `D1` only scores {d1:.4f} against {both:.4f}",
+            "with history, and history needs per-customer state on the server.",
+        ]
     lines += [
         "",
         "## Validation",
@@ -281,6 +314,23 @@ def render(
             f"({outcome['review_rate']:.2%}), {outcome['decline']:,} declined.",
             f"Simulated cost per 1,000 transactions: ${outcome['cost_per_1000']:,.0f}, "
             f"against ${d['approve_all_cost_per_1000']:,.0f} for approving everything.",
+        ]
+        cap = costs["max_manual_review_rate"]
+        free = d["uncapped"]
+        lines += ["", "What sets each threshold:", ""]
+        if free["review_rate"] > cap:
+            lines += [
+                "- Review: the capacity limit. With no limit the cheapest pair reviews",
+                f"  {free['review_rate']:.2%} and declines {free['decline']:,}, so the",
+                f"  review threshold is where the {cap:.0%} band below the decline",
+                "  threshold runs out.",
+            ]
+        else:
+            lines += ["- Review: cost. The capacity limit does not bind."]
+        lines += [
+            "- Decline: cost. It is the cheapest cut with that review band, searched",
+            "  over 500 score quantiles, so counts move in steps of about "
+            f"{d['threshold_rows'] / 500:.0f} rows.",
         ]
         if outcome["review"] == 0:
             lines += [

@@ -80,3 +80,11 @@ differ.
 
 Validation results are reported and never used to choose a model. The earlier
 half fits the calibrator, the later half the thresholds.
+
+## Where Phase 2 runs
+
+The full search was estimated at 2.5 hours on the 8 GB Mac, so it runs in a
+private Kaggle script kernel: [`scripts/kaggle_phase2.py`](../scripts/kaggle_phase2.py),
+with internet on and the `ieee-fraud-detection` competition attached. It runs
+the same commands, trial budget, folds and columns under Python 3.13.7. Phase 3
+refits from `configs/ieee_selected.json` and should run in the same environment.

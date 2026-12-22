@@ -11,6 +11,8 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi==0.137.0",
     "joblib==1.5.3",
+    "lightgbm==4.7.0",
+    "pandas==3.1.2",
     "pydantic==2.13.4",
     "scikit-learn==1.9.0",
     "uvicorn==0.51.0",
@@ -19,6 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
+fraud-ieee-data = "fraud_detection.ieee.data:main"
 fraud-generate-data = "fraud_detection.data.cli:main"
 fraud-profile-data = "fraud_detection.data.eda_cli:main"
 fraud-split-data = "fraud_detection.data.split_cli:main"

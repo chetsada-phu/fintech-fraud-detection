@@ -1,0 +1,9 @@
+[split]
+# Row-count shares of the labelled train files, in TransactionDT order.
+train_fraction = 0.60
+validation_fraction = 0.20
+test_fraction = 0.20
+
+# Dropped from the start of validation and of test. This is a gap between
+# periods, not a reproduction of real label delay.
+buffer_days = 7

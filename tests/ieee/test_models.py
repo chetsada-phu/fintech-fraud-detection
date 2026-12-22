@@ -7,7 +7,13 @@ import numpy as np
 import pandas as pd
 
 from fraud_detection.ieee.data import DAY_SECONDS
-from fraud_detection.ieee.decide import operating_cost, select_thresholds
+from fraud_detection.ieee.decide import (
+    at_capacity,
+    operating_cost,
+    select_thresholds,
+)
+from fraud_detection.ieee.evaluate import main as evaluate
+from fraud_detection.ieee.evaluate import row_costs, top_share
 from fraud_detection.ieee.features import (
     FEATURE_SETS,
     FOLDS,
@@ -35,6 +41,7 @@ def _write(directory: Path, rows: int = 2000, seed: int = 0) -> Path:
     rng = np.random.default_rng(seed)
     times = np.sort(rng.integers(0, 180 * DAY_SECONDS, rows))
     fraud = rng.random(rows) < 0.15
+    rows_card = rng.integers(0, 30, rows)
     pd.DataFrame(
         {
             "TransactionID": np.arange(rows) + 1,
@@ -42,9 +49,12 @@ def _write(directory: Path, rows: int = 2000, seed: int = 0) -> Path:
             "TransactionDT": times,
             "TransactionAmt": np.round(rng.gamma(2, 40, rows) + 100 * fraud + 1, 2),
             "ProductCD": rng.choice(["a", "b"], rows),
-            "card1": rng.integers(0, 30, rows),
+            "card1": rows_card,
             "addr1": rng.choice([1.0, 2.0, np.nan], rows),
-            "D1": times // DAY_SECONDS % 3,
+            # Low card numbers keep one proxy for life, so later rows are "seen".
+            "D1": np.where(
+                rows_card < 15, times // DAY_SECONDS, times // DAY_SECONDS % 3
+            ),
             "V1": rng.random(rows) + fraud,
             "P_emaildomain": rng.choice(["x.test", "y.test"], rows),
             "R_emaildomain": rng.choice(["x.test", None], rows),
@@ -198,3 +208,39 @@ def test_run_writes_a_report_end_to_end(tmp_path: Path) -> None:
     selected = json.loads((tmp_path / "selected.json").read_text())
     assert set(selected["feature_sets"]) == set(FEATURE_SETS)
     assert set(HISTORY) <= set(selected["feature_sets"]["serving"]["dropped"])
+
+    evaluation = tmp_path / "evaluation.toml"
+    evaluation.write_text(
+        "[evaluation]\nseed = 42\nbootstrap_samples = 20\n"
+        "capacity_shares = [0.05]\n[sensitivity]\nmanual_review_cost = [1.0]\n"
+    )
+    shared = [
+        *common[:8], "--selected", str(tmp_path / "selected.json"),
+        "--evaluation", str(evaluation),
+        "--scenarios", str(tmp_path / "scenarios.json"),
+        "--report", str(tmp_path / "test.md"),
+    ]  # fmt: skip
+    for command in ("freeze", "rehearse", "score", "report"):
+        assert evaluate([command, *shared]) == 0
+    assert evaluate(["score", *shared]) == 1  # the test period is scored once
+    result = (tmp_path / "test.md").read_text()
+    assert "| full | seen |" in result and "| serving | unseen |" in result
+    assert "x.test" not in result
+
+
+def test_weighted_metrics_match_the_unweighted_ones() -> None:
+    rng = np.random.default_rng(5)
+    p = rng.random(500).round(2)
+    y = (rng.random(500) < p).astype(int)
+    amounts = rng.gamma(2, 50, 500)
+    order = np.argsort(-p, kind="stable")
+
+    for share in (0.01, 0.05, 0.3):
+        assert np.allclose(
+            top_share(order, y, np.ones(500), share), at_capacity(p, y, share)
+        )
+    cost = row_costs(p, y, amounts, 0.4, 0.7, COSTS)[0]
+    assert np.isclose(
+        cost.mean() * 1000,
+        operating_cost(p, y, amounts, 0.4, 0.7, COSTS)["cost_per_1000"],
+    )

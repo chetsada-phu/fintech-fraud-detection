@@ -48,3 +48,34 @@ Freeze the config, then run test once. Simulated assumptions:
 
 Move the API, reason codes, demo, Docker and CI to the serving model. Delete the
 synthetic code and tests, keeping its reports in `docs/history/synthetic/`.
+
+## Phase 2 rules, fixed before any score
+
+Folds are inside train. Fit on the first 40%, 60% and 80% of train rows and
+score the next 20% each time, after dropping the first 7 days of that block.
+
+The 8, 30 and 30 trial budget applies to the full model and again to the serving
+model. Tree count is a searched parameter. Nothing early-stops.
+
+The serving model has these 20 caller fields: `TransactionAmt`, `ProductCD`,
+`card1` to `card6`, `addr1`, `addr2`, `dist1`, `dist2`, `P_emaildomain`,
+`R_emaildomain`, `DeviceType`, `DeviceInfo`, `id_30`, `id_31`, `id_33` and `D1`.
+
+History is limited to what a server can keep: prior count, prior mean amount,
+amount divided by that mean, and seconds since the previous transaction.
+
+Ablations reuse the parameters tuned with all columns, for the family with the
+best cross-validation score.
+
+- Full model: with and without history.
+- Serving model: no `D1` or history; `D1` only; `D1` and history. History is
+  kept if the third beats the first by 0.01 PR-AUC. The second shows how much
+  of the gain is `D1` alone.
+
+The rules baseline scores a row by how many of these it meets: amount above the
+fold's 95th percentile; amount over 3 times the prior mean; previous transaction
+under an hour ago; no prior transaction; purchaser and recipient email domains
+differ.
+
+Validation results are reported and never used to choose a model. The earlier
+half fits the calibrator, the later half the thresholds.

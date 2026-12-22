@@ -5,4 +5,4 @@ data with only 40 fraud cases. XGBoost's test ROC-AUC was 0.398. Do not compare
 any score here with the IEEE-CIS results: the data, features and splits differ.
 
 The code, configs and commands these pages mention were removed. The last commit
-that contains them is `8b6011c`. Links inside the pages may not resolve.
+that contains them is `7c0014e`. Links inside the pages may not resolve.

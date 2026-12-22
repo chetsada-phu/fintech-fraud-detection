@@ -70,7 +70,8 @@ best cross-validation score.
 - Full model: with and without history.
 - Serving model: no `D1` or history; `D1` only; `D1` and history. History is
   kept if the third beats the first by 0.01 PR-AUC. The second shows how much
-  of the gain is `D1` alone.
+  of the gain is `D1` alone. If history fails that test but `D1` alone passes it
+  against the first, only `D1` is kept.
 
 The rules baseline scores a row by how many of these it meets: amount above the
 fold's 95th percentile; amount over 3 times the prior mean; previous transaction

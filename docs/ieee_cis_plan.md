@@ -64,6 +64,12 @@ Freeze the config, then run test once. Simulated assumptions:
 Move the API, reason codes, demo, Docker and CI to the serving model. Delete the
 synthetic code and tests, keeping its reports in `docs/history/synthetic/`.
 
+Done as follows. The server computes no history features. Reason codes come from
+LightGBM's per-row contributions and are limited to `TransactionAmt`, `card4`,
+`card6`, the two email domains, `DeviceType` and `DeviceInfo`. The model is saved
+as LightGBM text plus JSON, so nothing is unpickled. The synthetic monitoring and
+latency benchmark were removed with the pipeline they depended on.
+
 ## Phase 2 rules, fixed before any score
 
 Folds are inside train. Fit on the first 40%, 60% and 80% of train rows and

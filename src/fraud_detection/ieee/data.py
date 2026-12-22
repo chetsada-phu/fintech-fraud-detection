@@ -5,14 +5,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import logging
+import math
 import tomllib
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
-from fraud_detection.data.splitter import SplitConfig, load_split_config
 
 LOGGER = logging.getLogger(__name__)
 DAY_SECONDS = 86_400
@@ -38,6 +38,30 @@ _TEXT_COLUMNS = frozenset(
     + [f"id_{i}" for i in (12, 15, 16, 23, 27, 28, 29, 30, 31, 33, 34)]
     + [f"id_{i}" for i in range(35, 39)]
 )
+
+
+@dataclass(frozen=True)
+class SplitConfig:
+    """Row-count shares of the three chronological partitions."""
+
+    train_fraction: float
+    validation_fraction: float
+    test_fraction: float
+
+    def __post_init__(self) -> None:
+        shares = (self.train_fraction, self.validation_fraction, self.test_fraction)
+        if not all(0 < share < 1 for share in shares):
+            raise ValueError("split fractions must be between 0 and 1")
+        if not math.isclose(sum(shares), 1.0):
+            raise ValueError("split fractions must sum to 1")
+
+
+def load_split_config(path: Path) -> SplitConfig:
+    with path.open("rb") as config_file:
+        section = tomllib.load(config_file)["split"]
+    return SplitConfig(
+        *(section[f"{name}_fraction"] for name in PARTITIONS),
+    )
 
 
 def load_joined(data_directory: Path) -> pd.DataFrame:

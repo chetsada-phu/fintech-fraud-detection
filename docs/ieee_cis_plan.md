@@ -15,6 +15,10 @@ Columns are read as `float32` or `category`.
 - Encoders, imputers and population statistics fit on training folds only.
   History features use strictly earlier rows and no fraud labels.
 - `TransactionID` and raw `TransactionDT` are not inputs. No target encoding.
+- Category lists are rebuilt from each training fold, and unseen values become
+  unknown. The lists created at load time cover the whole file.
+- The host lists `card1` to `card6`, `addr1`, `addr2` and `id_12` to `id_38`
+  as categorical. Those loaded as `float32` need an explicit encoding choice.
 - Compare rules, Logistic Regression, XGBoost and LightGBM with 3
   expanding-window folds and 7-day gaps. Trial budget: 8, 30 and 30.
 - Model family and ablations are chosen by cross-validation inside train.

@@ -16,7 +16,7 @@ fraud-ieee-data --data-dir data/raw/ieee-cis
 ```
 
 The command left-joins identity onto transactions, fails if the row count
-changes, and writes [the data report](ieee_cis_data_report.md).
+changes, and writes `docs/ieee_cis_data_report.md`.
 
 ## Split
 
@@ -29,16 +29,16 @@ them, because they happened before the row being scored and no label is read.
 `TransactionDT` counts seconds from a reference date that is not published, so
 it does not give a clock time or a calendar date.
 
-The buffer separates the periods. It does **not** reproduce real label delay:
-the host treats a transaction as legitimate only after 120 days without a
-report, far longer than 7 days.
+The buffer only separates the periods. It does not reproduce real label delay:
+the host treats a transaction as legitimate after 120 days without a report,
+which is far longer than 7 days.
 
 ## Labels spread across linked transactions
 
-The competition host
-[described the labelling](https://www.kaggle.com/c/ieee-fraud-detection/discussion/101203#588953):
-a reported chargeback is labelled fraud, and so are later transactions directly
-linked to it by user account, email address or billing address. It follows that:
+The competition host's description of the labelling, as quoted in the
+[discussion thread](https://www.kaggle.com/c/ieee-fraud-detection/discussion/101203#588953),
+is that a reported chargeback is labelled fraud, and so are later transactions directly
+linked to it by user account, email address or billing address. As a result:
 
 - an `isFraud=1` row is not always a separately confirmed fraud;
 - one customer can contribute many positive rows, so rows are not independent;

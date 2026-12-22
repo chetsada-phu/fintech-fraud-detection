@@ -174,7 +174,7 @@ def test_run_writes_a_report_end_to_end(tmp_path: Path) -> None:
     config.write_text(
         "[search]\nseed = 42\nlogistic_trials = 1\nxgboost_trials = 1\n"
         "lightgbm_trials = 1\nthreads = 1\nminimum_pr_auc_gain = 0.01\n"
-        "max_hours = 2.0\n"
+        "max_hours = 2.0\nserving_history = false\n"
     )
     common = [
         "--data-dir", str(_write(tmp_path / "data")),
@@ -197,3 +197,4 @@ def test_run_writes_a_report_end_to_end(tmp_path: Path) -> None:
     assert report.count("What sets each threshold:") == len(FEATURE_SETS)
     selected = json.loads((tmp_path / "selected.json").read_text())
     assert set(selected["feature_sets"]) == set(FEATURE_SETS)
+    assert set(HISTORY) <= set(selected["feature_sets"]["serving"]["dropped"])

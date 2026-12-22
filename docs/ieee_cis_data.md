@@ -16,7 +16,7 @@ fraud-ieee-data --data-dir data/raw/ieee-cis
 ```
 
 The command left-joins identity onto transactions, fails if the row count
-changes, and writes `docs/ieee_cis_data_report.md`.
+changes, and writes [the data report](ieee_cis_data_report.md).
 
 ## Split
 

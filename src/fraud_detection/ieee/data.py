@@ -150,6 +150,11 @@ def render_report(frame: pd.DataFrame, data_directory: Path) -> str:
             f"{int(part['isFraud'].sum()):,} | {part['isFraud'].mean():.2%} | "
             f"{part['has_identity'].mean():.1%} |"
         )
+    lines += [
+        "",
+        "The buffer row is two separate gaps, one before validation and one before",
+        "test, so its first and last day also span the validation period.",
+    ]
     return "\n".join(lines) + "\n"
 
 

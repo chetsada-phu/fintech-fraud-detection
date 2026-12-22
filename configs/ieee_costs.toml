@@ -1,0 +1,7 @@
+[business_costs]
+# Simulated assumptions, not bank economics. Phase 3 varies them.
+fraud_loss_multiplier = "1.00"
+manual_review_cost = "5.00"
+max_manual_review_rate = 0.05
+false_decline_cost = "25.00"
+review_catch_rate = 0.80

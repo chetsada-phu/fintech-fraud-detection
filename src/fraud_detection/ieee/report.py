@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from fraud_detection.decisioning.costs import load_business_cost_config
 from fraud_detection.ieee.decide import (
     apply_platt,
     at_capacity,
@@ -25,18 +24,25 @@ CAPACITIES = (0.01, 0.02, 0.05)
 
 
 def load_costs(path: Path) -> dict:
-    base = load_business_cost_config(path)
     with path.open("rb") as config_file:
-        catch = tomllib.load(config_file)["business_costs"]["review_catch_rate"]
-    if not 0 <= catch <= 1:
-        raise ValueError("review_catch_rate must be in [0, 1]")
-    return {
-        "fraud_loss_multiplier": float(base.fraud_loss_multiplier),
-        "manual_review_cost": float(base.manual_review_cost),
-        "false_decline_cost": float(base.false_decline_cost),
-        "max_manual_review_rate": base.max_manual_review_rate,
-        "review_catch_rate": float(catch),
+        section = tomllib.load(config_file)["business_costs"]
+    costs = {
+        name: float(section[name])
+        for name in (
+            "fraud_loss_multiplier",
+            "manual_review_cost",
+            "false_decline_cost",
+            "max_manual_review_rate",
+            "review_catch_rate",
+        )
     }
+    if not all(0 <= value < float("inf") for value in costs.values()):
+        raise ValueError("business costs must be finite and non-negative")
+    if not 0 < costs["max_manual_review_rate"] <= 1:
+        raise ValueError("max_manual_review_rate must be in (0, 1]")
+    if not costs["review_catch_rate"] <= 1:
+        raise ValueError("review_catch_rate must be in [0, 1]")
+    return costs
 
 
 def ablate(prepared, settings, champions, best) -> tuple[list[dict], dict]:

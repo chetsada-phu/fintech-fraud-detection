@@ -26,9 +26,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY --from=builder /install /usr/local
-COPY configs ./configs
-
-RUN mkdir -p /app/models /app/data/processed/features \
+RUN mkdir -p /app/models/ieee_serving \
     && chown -R fraudapp:fraudapp /app
 
 USER 10001:10001

@@ -18,6 +18,21 @@ def select_columns(names: list[str], drop: list[str]) -> np.ndarray:
     return np.array([i for i, n in enumerate(names) if n.split("=")[0] not in drop])
 
 
+def lightgbm_estimator(params: dict, seed: int, threads: int):
+    """The one LightGBM set-up, shared by training and the served model."""
+    from lightgbm import LGBMClassifier
+
+    return LGBMClassifier(
+        n_jobs=threads,
+        random_state=seed,
+        deterministic=True,
+        force_row_wise=True,
+        subsample_freq=1,
+        verbosity=-1,
+        **params,
+    )
+
+
 def fit_predict(model: str, params: dict, seed: int, threads: int, x, y, x_eval):
     """Return fraud scores for the evaluation rows."""
     if model == "xgboost":
@@ -27,17 +42,7 @@ def fit_predict(model: str, params: dict, seed: int, threads: int, x, y, x_eval)
             tree_method="hist", n_jobs=threads, random_state=seed, **params
         )
     elif model == "lightgbm":
-        from lightgbm import LGBMClassifier
-
-        estimator = LGBMClassifier(
-            n_jobs=threads,
-            random_state=seed,
-            deterministic=True,
-            force_row_wise=True,
-            subsample_freq=1,
-            verbosity=-1,
-            **params,
-        )
+        estimator = lightgbm_estimator(params, seed, threads)
     else:
         from sklearn.impute import SimpleImputer
         from sklearn.linear_model import LogisticRegression

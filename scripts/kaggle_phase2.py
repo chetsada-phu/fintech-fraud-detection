@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPOSITORY = "https://github.com/chetsada-phu/fintech-fraud-detection.git"
+REPOSITORY = "https://github.com/chetsada-phu/payment-fraud-decisioning.git"
 BRANCH = "claude/ieee-cis-fraud-rebuild-40675b"
 WORK = Path("/tmp/phase2")
 OUTPUT = Path("/kaggle/working")

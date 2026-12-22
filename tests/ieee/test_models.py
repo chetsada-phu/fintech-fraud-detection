@@ -194,5 +194,6 @@ def test_run_writes_a_report_end_to_end(tmp_path: Path) -> None:
     report = (tmp_path / "report.md").read_text()
     assert "## Calibration and thresholds: serving" in report
     assert "x.test" not in report
+    assert report.count("What sets each threshold:") == len(FEATURE_SETS)
     selected = json.loads((tmp_path / "selected.json").read_text())
     assert set(selected["feature_sets"]) == set(FEATURE_SETS)

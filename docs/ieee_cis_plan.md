@@ -81,6 +81,15 @@ differ.
 Validation results are reported and never used to choose a model. The earlier
 half fits the calibrator, the later half the thresholds.
 
+## Change after Phase 2 scores
+
+The serving model keeps `D1` and drops the four history features. The rule above
+would have kept them: `D1` and history beat neither by more than 0.01. This was
+decided after seeing the cross-validation scores (0.299 with history, 0.297 with
+`D1` only) and before the test period was scored. `serving_history` in
+`configs/ieee_model.toml` records it. The server in Phase 4 therefore keeps no
+per-customer state.
+
 ## Where Phase 2 runs
 
 The full search was estimated at 2.5 hours on the 8 GB Mac, so it runs in a
@@ -88,3 +97,10 @@ private Kaggle script kernel: [`scripts/kaggle_phase2.py`](../scripts/kaggle_pha
 with internet on and the `ieee-fraud-detection` competition attached. It runs
 the same commands, trial budget, folds and columns under Python 3.13.7. Phase 3
 refits from `configs/ieee_selected.json` and should run in the same environment.
+
+The history change was applied without repeating the search: the Kaggle run's
+fit results were copied into `data/processed/ieee-cis/fits/` and
+`fraud-ieee-train run --allow-long` was rerun on the Mac, which refits only the
+final models. Cross-validation numbers are therefore from Kaggle and validation
+numbers from the Mac. The full LightGBM came out the same on both; full Logistic
+Regression and XGBoost moved by up to 0.004 PR-AUC.

@@ -1,0 +1,13 @@
+# Phase 3 rules, committed before the test period is scored.
+[evaluation]
+seed = 42
+bootstrap_samples = 1000
+capacity_shares = [0.01, 0.02, 0.05]
+
+# Each value replaces one assumption in configs/ieee_costs.toml, one at a time.
+[sensitivity]
+max_manual_review_rate = [0.01, 0.02]
+manual_review_cost = [1.0, 10.0]
+false_decline_cost = [10.0, 100.0]
+fraud_loss_multiplier = [2.0]
+review_catch_rate = [0.7, 1.0]

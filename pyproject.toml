@@ -22,6 +22,7 @@ dependencies = [
 
 [project.scripts]
 fraud-ieee-data = "fraud_detection.ieee.data:main"
+fraud-ieee-evaluate = "fraud_detection.ieee.evaluate:main"
 fraud-ieee-train = "fraud_detection.ieee.train:main"
 fraud-generate-data = "fraud_detection.data.cli:main"
 fraud-profile-data = "fraud_detection.data.eda_cli:main"

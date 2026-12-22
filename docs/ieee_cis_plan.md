@@ -44,6 +44,21 @@ Freeze the config, then run test once. Simulated assumptions:
 | Fraud loss, times amount | 1.0 | 1.0 to 2.0 |
 | Fraud caught in review | 80% | 70% to 100% |
 
+### Rules fixed before the test period was scored
+
+- The models are the ones fitted on train, with the Platt values and thresholds
+  in `configs/ieee_selected.json`. Nothing is refitted on validation.
+- Full and serving LightGBM are the results. Rules, Logistic Regression and
+  XGBoost are reported for context and choose nothing.
+- Sensitivity changes one assumption at a time. Thresholds for each value are
+  picked on validation and saved in `configs/ieee_scenarios.json`.
+- A proxy customer is "seen" if its key has a row in the train period. Rows with
+  a missing key form a third group.
+- Intervals come from 1,000 resamples of proxy customers, seed 42.
+- `fraud-ieee-evaluate score` scores the test period and refuses to run twice.
+- It runs on the Mac, not Kaggle: the thresholds came from Mac fits, and the run
+  stops unless each model reproduces its validation scores.
+
 ## Phase 4: product
 
 Move the API, reason codes, demo, Docker and CI to the serving model. Delete the

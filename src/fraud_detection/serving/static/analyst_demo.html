@@ -451,9 +451,9 @@
         <h1>Score one payment.</h1>
       </div>
       <p class="utility">
-        Engineering demo<br>
-        Precomputed customer history<br>
-        No fraud labels or live state
+        Portfolio demo, not production<br>
+        Trained on IEEE-CIS<br>
+        No server-side history
       </p>
     </header>
 
@@ -461,7 +461,7 @@
       <section class="entry-panel" aria-labelledby="entry-title">
         <div class="panel-heading">
           <h2 id="entry-title">Transaction input</h2>
-          <p>Use decision-time values only. The page sends this record to the existing scored-decision API.</p>
+          <p>The starting values are made up. The server keeps no history, so D1 comes from the caller.</p>
         </div>
 
         <form id="score-form">
@@ -470,60 +470,106 @@
             <div class="field-grid">
               <label class="field">
                 <span class="field-label">Transaction ID</span>
-                <input name="transaction_id" type="number" min="0" step="1" value="42" required>
+                <input name="transaction_id" type="number" min="0" step="any" value="42" required>
               </label>
               <label class="field">
                 <span class="field-label">Amount</span>
-                <input name="tx_amount" type="number" min="0.01" step="0.01" value="300.00" required>
+                <input name="TransactionAmt" type="number" min="0" step="any" value="300.00" required>
               </label>
               <label class="field">
-                <span class="field-label">Day index</span>
-                <input name="tx_time_days" type="number" min="0" step="1" value="2" required>
+                <span class="field-label">Product code (masked)</span>
+                <input name="ProductCD" type="text" maxlength="100" spellcheck="false" value="W" required>
               </label>
               <label class="field">
-                <span class="field-label">UTC timestamp</span>
-                <input name="tx_datetime" type="text" value="2018-04-03T06:00:00Z" spellcheck="false" required>
-              </label>
-              <label class="field">
-                <span class="field-label">Customer ID</span>
-                <input name="customer_id" type="number" min="0" step="1" value="12" required>
-              </label>
-              <label class="field">
-                <span class="field-label">Terminal ID</span>
-                <input name="terminal_id" type="number" min="0" step="1" value="8" required>
+                <span class="field-label">Days since card first seen (D1)</span>
+                <input name="D1" type="number" min="0" step="any" value="0">
               </label>
             </div>
           </div>
 
           <div class="form-section">
-            <span class="section-label">Past customer activity</span>
+            <span class="section-label">Card and address</span>
             <div class="field-grid">
               <label class="field">
-                <span class="field-label">Short-window count</span>
-                <input name="customer_tx_count_short_window" type="number" min="0" step="1" value="3" required>
+                <span class="field-label">card1 (masked)</span>
+                <input name="card1" type="number" min="0" step="any" value="10000">
               </label>
               <label class="field">
-                <span class="field-label">Long-window count</span>
-                <input name="customer_tx_count_long_window" type="number" min="0" step="1" value="7" required>
+                <span class="field-label">card2 (masked)</span>
+                <input name="card2" type="number" min="0" step="any" value="300">
               </label>
               <label class="field">
-                <span class="field-label">Prior mean amount</span>
-                <input name="customer_amount_mean_prior" type="number" min="0.01" step="0.01" value="100.00" required>
+                <span class="field-label">card3 (masked)</span>
+                <input name="card3" type="number" min="0" step="any" value="150">
               </label>
               <label class="field">
-                <span class="field-label">Amount deviation</span>
-                <input name="customer_amount_deviation_from_mean_prior" type="number" step="0.01" value="200.00" required>
+                <span class="field-label">Card network (card4)</span>
+                <input name="card4" type="text" maxlength="100" spellcheck="false" value="visa">
               </label>
-              <label class="field wide">
-                <span class="field-label">Seconds since previous transaction</span>
-                <input name="customer_seconds_since_previous" type="number" min="0" step="1" value="60" required>
+              <label class="field">
+                <span class="field-label">card5 (masked)</span>
+                <input name="card5" type="number" min="0" step="any" value="200">
+              </label>
+              <label class="field">
+                <span class="field-label">Card type (card6)</span>
+                <input name="card6" type="text" maxlength="100" spellcheck="false" value="debit">
+              </label>
+              <label class="field">
+                <span class="field-label">addr1 (masked)</span>
+                <input name="addr1" type="number" min="0" step="any" value="300">
+              </label>
+              <label class="field">
+                <span class="field-label">addr2 (masked)</span>
+                <input name="addr2" type="number" min="0" step="any" value="87">
+              </label>
+              <label class="field">
+                <span class="field-label">dist1 (masked)</span>
+                <input name="dist1" type="number" min="0" step="any" value="">
+              </label>
+              <label class="field">
+                <span class="field-label">dist2 (masked)</span>
+                <input name="dist2" type="number" min="0" step="any" value="">
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <span class="section-label">Email and device</span>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">Purchaser email domain</span>
+                <input name="P_emaildomain" type="text" maxlength="100" spellcheck="false" value="example.com">
+              </label>
+              <label class="field">
+                <span class="field-label">Recipient email domain</span>
+                <input name="R_emaildomain" type="text" maxlength="100" spellcheck="false" value="">
+              </label>
+              <label class="field">
+                <span class="field-label">Device type</span>
+                <input name="DeviceType" type="text" maxlength="100" spellcheck="false" value="desktop">
+              </label>
+              <label class="field">
+                <span class="field-label">Device info</span>
+                <input name="DeviceInfo" type="text" maxlength="100" spellcheck="false" value="">
+              </label>
+              <label class="field">
+                <span class="field-label">Operating system (id_30)</span>
+                <input name="id_30" type="text" maxlength="100" spellcheck="false" value="">
+              </label>
+              <label class="field">
+                <span class="field-label">Browser (id_31)</span>
+                <input name="id_31" type="text" maxlength="100" spellcheck="false" value="">
+              </label>
+              <label class="field">
+                <span class="field-label">Screen resolution (id_33)</span>
+                <input name="id_33" type="text" maxlength="100" spellcheck="false" value="">
               </label>
             </div>
           </div>
 
           <div class="action-row">
             <button class="score-button" id="score-button" type="submit">Score transaction</button>
-            <p class="request-status" id="request-status" role="status" aria-live="polite">Ready for a precomputed record.</p>
+            <p class="request-status" id="request-status" role="status" aria-live="polite">Ready. Blank fields are sent as unknown.</p>
           </div>
         </form>
       </section>
@@ -542,7 +588,7 @@
               </div>
             </div>
             <div class="ticket-body">
-              <p class="empty-copy" id="empty-result">Score a transaction to see the decision, reasons, and exact runtime identity.</p>
+              <p class="empty-copy" id="empty-result">Score a transaction to see the decision, reason codes and model version. Reasons cover readable fields only; masked fields may matter more.</p>
               <div id="result-details" hidden>
                 <div class="result-grid">
                   <div>
@@ -550,24 +596,16 @@
                     <span class="result-value" id="result-transaction-id"></span>
                   </div>
                   <div>
-                    <span class="result-key">Policy</span>
-                    <span class="result-value" id="result-policy"></span>
+                    <span class="result-key">Model version</span>
+                    <span class="result-value" id="result-version"></span>
                   </div>
                   <div>
-                    <span class="result-key">Score source</span>
-                    <span class="result-value" id="result-source"></span>
+                    <span class="result-key">Review at</span>
+                    <span class="result-value" id="result-review-at"></span>
                   </div>
                   <div>
-                    <span class="result-key">Artifact version</span>
-                    <span class="result-value" id="result-artifact-version"></span>
-                  </div>
-                  <div class="field wide">
-                    <span class="result-key">Artifact SHA-256</span>
-                    <span class="result-value" id="result-artifact-sha"></span>
-                  </div>
-                  <div class="field wide">
-                    <span class="result-key">XGBoost config SHA-256</span>
-                    <span class="result-value" id="result-config-sha"></span>
+                    <span class="result-key">Decline at</span>
+                    <span class="result-value" id="result-decline-at"></span>
                   </div>
                 </div>
                 <div style="margin-top: 22px;">
@@ -602,21 +640,17 @@
     const ticket = document.getElementById("result-ticket");
     const recentSubmissions = [];
 
-    const integerFields = new Set([
-      "transaction_id",
-      "tx_time_days",
-      "customer_tx_count_short_window",
-      "customer_tx_count_long_window",
-      "customer_seconds_since_previous",
-      "customer_id",
-      "terminal_id"
+    const textFields = new Set([
+      "ProductCD", "card4", "card6", "P_emaildomain", "R_emaildomain",
+      "DeviceType", "DeviceInfo", "id_30", "id_31", "id_33"
     ]);
 
     function readPayload() {
       const payload = {};
       const values = new FormData(form);
       for (const [name, value] of values.entries()) {
-        payload[name] = integerFields.has(name) ? Number(value) : value;
+        if (value.trim() === "") continue;
+        payload[name] = textFields.has(name) ? value.trim() : Number(value);
       }
       return payload;
     }
@@ -628,7 +662,7 @@
     function renderReasons(reasonCodes) {
       const list = document.getElementById("reason-list");
       list.replaceChildren();
-      const reasons = reasonCodes.length ? reasonCodes : ["No risky conditions returned"];
+      const reasons = reasonCodes.length ? reasonCodes : ["Approved: no reason codes"];
       for (const reason of reasons) {
         const item = document.createElement("li");
         item.textContent = String(reason);
@@ -644,11 +678,9 @@
       setText("decision-value", result.decision);
       setText("risk-score", Number(result.risk_score).toFixed(4));
       setText("result-transaction-id", result.transaction_id);
-      setText("result-policy", result.policy_version);
-      setText("result-source", result.score_source_label);
-      setText("result-artifact-version", result.artifact_version);
-      setText("result-artifact-sha", result.artifact_sha256);
-      setText("result-config-sha", result.xgboost_config_sha256);
+      setText("result-version", result.model_version);
+      setText("result-review-at", Number(result.review_at).toFixed(4));
+      setText("result-decline-at", Number(result.decline_at).toFixed(4));
       renderReasons(Array.isArray(result.reason_codes) ? result.reason_codes : []);
       document.getElementById("empty-result").hidden = true;
       document.getElementById("error-box").hidden = true;
@@ -704,7 +736,7 @@
       event.preventDefault();
       button.disabled = true;
       button.textContent = "Scoring...";
-      requestStatus.textContent = "Sending the precomputed record.";
+      requestStatus.textContent = "Scoring.";
 
       try {
         const response = await fetch("/scored-decisions", {

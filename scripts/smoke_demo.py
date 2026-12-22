@@ -1,39 +1,32 @@
-"""Smoke-test the checked local demo without starting a network server."""
+"""Check a locally built model through the API, without a network server."""
 
 from __future__ import annotations
+
+import argparse
+from collections.abc import Sequence
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from fraud_detection.serving.api import create_scored_app
-from fraud_detection.serving.latency import load_scored_api_latency_config
-from fraud_detection.serving.latency_cli import DEFAULT_BENCHMARK_CONFIG_PATH
+from fraud_detection.serving.model import DEFAULT_MODEL_DIRECTORY
+
+# Made-up values.
+REQUEST = {"transaction_id": 1, "TransactionAmt": 300.0, "ProductCD": "W", "D1": 0}
 
 
-def main() -> int:
-    """Check the health page, analyst page, and one real scored decision."""
-    config = load_scored_api_latency_config(DEFAULT_BENCHMARK_CONFIG_PATH)
-    application = create_scored_app()
-    with TestClient(application) as client:
-        health = client.get("/healthz")
-        analyst_page = client.get("/analyst-demo")
-        scored = client.post(config.endpoint, json=config.request_payload)
-    if health.status_code != 200 or health.json() != {
-        "status": "ok",
-        "mode": "scored",
-    }:
-        raise RuntimeError("scored application health check failed")
-    if analyst_page.status_code != 200 or "Score one payment" not in analyst_page.text:
-        raise RuntimeError("analyst demo page check failed")
-    if scored.status_code != 200:
-        raise RuntimeError(f"scored request failed with HTTP {scored.status_code}")
-    result = scored.json()
-    print(
-        "demo_smoke_ok "
-        f"transaction_id={result['transaction_id']} "
-        f"risk_score={result['risk_score']} "
-        f"decision={result['decision']} "
-        f"policy={result['policy_version']}"
-    )
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Smoke-test the scored demo.")
+    parser.add_argument("--model", type=Path, default=DEFAULT_MODEL_DIRECTORY)
+    with TestClient(create_scored_app(parser.parse_args(argv).model)) as client:
+        for response in (
+            client.get("/healthz"),
+            client.get("/analyst-demo"),
+            client.post("/scored-decisions", json=REQUEST),
+        ):
+            response.raise_for_status()
+    result = response.json()
+    print(f"demo_smoke_ok decision={result['decision']} {result['model_version']}")
     return 0
 
 

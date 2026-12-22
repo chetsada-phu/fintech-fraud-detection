@@ -1,0 +1,128 @@
+[
+  {
+    "feature_set": "full",
+    "assumption": "max_manual_review_rate",
+    "value": 0.01,
+    "review_at": 0.10175686381716886,
+    "decline_at": 0.12559736870158722
+  },
+  {
+    "feature_set": "full",
+    "assumption": "max_manual_review_rate",
+    "value": 0.02,
+    "review_at": 0.10175686381716886,
+    "decline_at": 0.16456503281960078
+  },
+  {
+    "feature_set": "full",
+    "assumption": "manual_review_cost",
+    "value": 1.0,
+    "review_at": 0.07027542328488698,
+    "decline_at": 0.21755573147265642
+  },
+  {
+    "feature_set": "full",
+    "assumption": "manual_review_cost",
+    "value": 10.0,
+    "review_at": 0.07462681251230376,
+    "decline_at": 0.21755573147265642
+  },
+  {
+    "feature_set": "full",
+    "assumption": "false_decline_cost",
+    "value": 10.0,
+    "review_at": 0.04073434688901841,
+    "decline_at": 0.0680628397257224
+  },
+  {
+    "feature_set": "full",
+    "assumption": "false_decline_cost",
+    "value": 100.0,
+    "review_at": 0.0904324615898193,
+    "decline_at": 0.5609504995334117
+  },
+  {
+    "feature_set": "full",
+    "assumption": "fraud_loss_multiplier",
+    "value": 2.0,
+    "review_at": 0.04675088460314657,
+    "decline_at": 0.08745607845850377
+  },
+  {
+    "feature_set": "full",
+    "assumption": "review_catch_rate",
+    "value": 0.7,
+    "review_at": 0.0680628397257224,
+    "decline_at": 0.1860455990269437
+  },
+  {
+    "feature_set": "full",
+    "assumption": "review_catch_rate",
+    "value": 1.0,
+    "review_at": 0.08489582861058045,
+    "decline_at": 0.4148587308142516
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "max_manual_review_rate",
+    "value": 0.01,
+    "review_at": 0.1614591565206646,
+    "decline_at": 0.20199619326771695
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "max_manual_review_rate",
+    "value": 0.02,
+    "review_at": 0.1323840492044049,
+    "decline_at": 0.20199619326771695
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "manual_review_cost",
+    "value": 1.0,
+    "review_at": 0.09684939667385048,
+    "decline_at": 0.25652651393806414
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "manual_review_cost",
+    "value": 10.0,
+    "review_at": 0.09684939667385048,
+    "decline_at": 0.2218881462281693
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "false_decline_cost",
+    "value": 10.0,
+    "review_at": 0.034944688309902945,
+    "decline_at": 0.04328275105966815
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "false_decline_cost",
+    "value": 100.0,
+    "review_at": 0.14277382226096347,
+    "decline_at": 0.8320528153911677
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "fraud_loss_multiplier",
+    "value": 2.0,
+    "review_at": 0.04683356821604912,
+    "decline_at": 0.06631446994813041
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "review_catch_rate",
+    "value": 0.7,
+    "review_at": 0.07707797210127457,
+    "decline_at": 0.16889180282454974
+  },
+  {
+    "feature_set": "serving",
+    "assumption": "review_catch_rate",
+    "value": 1.0,
+    "review_at": 0.1371085368267708,
+    "decline_at": 0.577728459361111
+  }
+]

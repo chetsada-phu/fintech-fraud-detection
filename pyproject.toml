@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi==0.137.0",
-    "joblib==1.5.3",
+    "lightgbm==4.7.0",
+    "pandas==3.1.2",
     "pydantic==2.13.4",
     "scikit-learn==1.9.0",
     "uvicorn==0.51.0",
@@ -19,29 +20,16 @@ dependencies = [
 ]
 
 [project.scripts]
-fraud-generate-data = "fraud_detection.data.cli:main"
-fraud-profile-data = "fraud_detection.data.eda_cli:main"
-fraud-split-data = "fraud_detection.data.split_cli:main"
-fraud-evaluate-rules = "fraud_detection.models.rule_cli:main"
-fraud-compare-baselines = "fraud_detection.models.comparison_cli:main"
-fraud-build-features = "fraud_detection.features.temporal_cli:main"
-fraud-evaluate-xgboost = "fraud_detection.models.xgboost_cli:main"
-fraud-analyze-xgboost-features = "fraud_detection.models.feature_ablation_cli:main"
-fraud-select-decision-policy = "fraud_detection.decisioning.policy_cli:main"
-fraud-analyze-policy-sensitivity = "fraud_detection.decisioning.policy_sensitivity_cli:main"
-fraud-build-provisional-model = "fraud_detection.models.artifact_cli:main"
-fraud-benchmark-scored-api = "fraud_detection.serving.latency_cli:main"
-fraud-monitor-input-drift = "fraud_detection.monitoring.drift_cli:main"
-fraud-monitor-performance-example = "fraud_detection.monitoring.performance_cli:main"
+fraud-ieee-data = "fraud_detection.ieee.data:main"
+fraud-ieee-evaluate = "fraud_detection.ieee.evaluate:main"
+fraud-ieee-model = "fraud_detection.ieee.artifact:main"
+fraud-ieee-train = "fraud_detection.ieee.train:main"
 
 [project.optional-dependencies]
 dev = [
     "httpx2==2.7.0",
     "pytest>=8.0",
     "ruff>=0.6",
-]
-demo = [
-    "playwright==1.61.0",
 ]
 
 [tool.setuptools.packages.find]

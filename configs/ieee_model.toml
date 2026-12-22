@@ -1,0 +1,13 @@
+[search]
+seed = 42
+# Budget per feature set (full and serving).
+logistic_trials = 8
+xgboost_trials = 30
+lightgbm_trials = 30
+threads = 4
+# History features stay if they add at least this much cross-validated PR-AUC.
+minimum_pr_auc_gain = 0.01
+# Overrides that rule for the serving model. Decided after seeing CV scores.
+serving_history = false
+# A search estimated to take longer than this needs --allow-long.
+max_hours = 2.0
